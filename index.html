@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="az" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>CLOWZE — Şəhər Qaçışı</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Inter Şrifti -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #090d16;
+            color: #e2e8f0;
+            overflow-x: hidden;
+            touch-action: pan-y;
+        }
+
+        /* Neon parıltı effektləri */
+        .neon-text {
+            text-shadow: 0 0 12px rgba(34, 211, 238, 0.55), 0 0 28px rgba(168, 85, 247, 0.35);
+        }
+
+        .neon-box {
+            box-shadow: 0 0 30px rgba(34, 211, 238, 0.12), inset 0 0 20px rgba(15, 23, 42, 0.8);
+        }
+
+        .game-btn {
+            background: linear-gradient(135deg, #06b6d4 0%, #8b5cf6 100%);
+            box-shadow: 0 6px 20px rgba(6, 182, 212, 0.35);
+            transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+        }
+
+        .game-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 26px rgba(139, 92, 246, 0.45);
+            filter: brightness(1.08);
+        }
+
+        .game-btn:active {
+            transform: translateY(1px) scale(0.98);
+        }
+
+        .ctrl-btn {
+            background: rgba(30, 41, 59, 0.85);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            transition: transform 0.08s ease, background 0.1s ease;
+        }
+
+        .ctrl-btn:active {
+            transform: scale(0.92);
+            background: rgba(14, 165, 233, 0.35);
+            border-color: #22d3ee;
+        }
+
+        #gameCanvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            touch-action: none;
+            border-radius: 1rem;
+        }
+
+        /* Arxa plan incə tor naxışı */
+        .bg-grid {
+            background-image:
+                linear-gradient(to right, rgba(34, 211, 238, 0.04) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(168, 85, 247, 0.04) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+    </style>
+</head>
+<body class="bg-grid min-h-screen flex flex-col">
+
+    <!-- Yuxarı Naviqasiya Paneli -->
+    <header class="sticky top-0 z-50 backdrop-blur-md bg-[#090d16]/85 border-b border-slate-800/80">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+            <!-- Loqo -->
+            <a href="#ana-sehife" class="flex items-center gap-2.5 group">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-400 to-purple-600 flex items-center justify-center shadow-lg shadow-cyan-500/20 group-hover:scale-105 transition">
+                    <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                    </svg>
+                </div>
+                <span class="text-xl sm:text-2xl font-black tracking-tight bg-gradient-to-r from-cyan-400 via-sky-300 to-purple-400 bg-clip-text text-transparent neon-text">
+                    CLOWZE
+                </span>
+            </a>
+
+            <!-- Linklər -->
+            <nav class="hidden sm:flex items-center gap-6 text-sm font-semibold text-slate-300">
+                <a href="#ana-sehife" class="hover:text-cyan-400 transition">Ana Səhifə</a>
+                <a href="#oyna" class="hover:text-cyan-400 transition">Oyna</a>
+                <a href="#nece-oynanilir" class="hover:text-cyan-400 transition">Necə Oynanılır?</a>
+            </nav>
+
+            <!-- Sağ tərəf: Fasilə / Mobil sürətli düymə -->
+            <div class="flex items-center gap-2">
+                <button id="pauseBtn" class="hidden px-3.5 py-1.5 rounded-lg text-xs font-bold text-cyan-300 bg-slate-800/90 border border-cyan-500/40 hover:bg-slate-700 transition cursor-pointer">
+                    ⏸ Fasilə
+                </button>
+                <a href="#oyna" class="sm:hidden px-3.5 py-1.5 rounded-lg text-xs font-bold text-white bg-gradient-to-r from-cyan-500 to-purple-600">
+                    Oyna
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Əsas Məzmun -->
+    <main id="ana-sehife" class="flex-1">
+
+        <!-- Hero & Oyun Bölməsi -->
+        <section id="oyna" class="max-w-5xl mx-auto px-4 pt-6 pb-10 sm:pt-8">
+            <div class="text-center mb-5 sm:mb-6">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold tracking-wide uppercase bg-cyan-500/10 text-cyan-300 border border-cyan-500/25 mb-3">
+                    <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
+                    Yeni Brauzer Oyunu
+                </span>
+                <h1 class="text-3xl sm:text-5xl font-black tracking-tight text-white neon-text">
+                    Şəhər Qaçışı
+                </h1>
+                <p class="mt-2 text-slate-400 text-sm sm:text-base max-w-xl mx-auto">
+                    Maneələrdən yayın, qızılları topla, sürəti artır və öz rekordunu yenilə!
+                </p>
+            </div>
+
+            <!-- Canlı Xal Paneli (HUD) -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 max-w-2xl mx-auto mb-3">
+                <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-2.5 text-center">
+                    <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Xal</div>
+                    <div id="hudScore" class="text-lg sm:text-xl font-black text-cyan-400">0</div>
+                </div>
+                <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-2.5 text-center">
+                    <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Qızıl</div>
+                    <div id="hudCoins" class="text-lg sm:text-xl font-black text-amber-400 flex items-center justify-center gap-1">
+                        <span>●</span><span>0</span>
+                    </div>
+                </div>
+                <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-2.5 text-center">
+                    <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Sürət</div>
+                    <div id="hudSpeed" class="text-lg sm:text-xl font-black text-purple-400">1.0x</div>
+                </div>
+                <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-2.5 text-center">
+                    <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Rekord</div>
+                    <div id="hudHigh" class="text-lg sm:text-xl font-black text-emerald-400">0</div>
+                </div>
+            </div>
+
+            <!-- Oyun Canvas Konteyneri -->
+            <div class="relative max-w-2xl mx-auto rounded-2xl border border-cyan-500/30 bg-slate-950 neon-box overflow-hidden" style="height: min(64vh, 520px); min-height: 360px;">
+                <canvas id="gameCanvas"></canvas>
+
+                <!-- Başlanğıc Ekranı Overlay -->
+                <div id="startOverlay" class="absolute inset-0 bg-slate-950/75 backdrop-blur-[2px] flex flex-col items-center justify-center p-6 text-center z-10">
+                    <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-cyan-400 to-purple-600 flex items-center justify-center shadow-xl shadow-cyan-500/30 mb-4">
+                        <svg class="w-9 h-9 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M13 4v16M17 4l4 8-4 8M7 4L3 12l4 8"/>
+                        </svg>
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-black text-white mb-2">Hazırsan?</h2>
+                    <p class="text-slate-300 text-sm sm:text-base mb-6 max-w-xs">
+                        3 zolaqda maneələrdən qaç, qatarlardan yayın və ən yüksək xalı yığ!
+                    </p>
+                    <button id="startBtn" class="game-btn px-8 py-3.5 rounded-xl text-white font-extrabold text-base sm:text-lg tracking-wide cursor-pointer">
+                        Oyuna Başla
+                    </button>
+                </div>
+
+                <!-- Fasilə (Pause) Ekranı Overlay -->
+                <div id="pauseOverlay" class="hidden absolute inset-0 bg-slate-950/80 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center z-10">
+                    <div class="text-cyan-400 font-black uppercase tracking-widest text-xs mb-1">Oyun Dayandırıldı</div>
+                    <h2 class="text-3xl sm:text-4xl font-black text-white mb-6">Fasilə</h2>
+                    <div class="flex flex-wrap items-center justify-center gap-3">
+                        <button id="resumeBtn" class="game-btn px-7 py-3 rounded-xl text-white font-extrabold text-base tracking-wide cursor-pointer">
+                            Davam Et
+                        </button>
+                        <button id="pauseRestartBtn" class="px-6 py-3 rounded-xl text-slate-200 font-bold text-base bg-slate-800 border border-slate-600 hover:bg-slate-700 transition cursor-pointer">
+                            Yenidən Başla
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Oyun Bitdi Overlay -->
+                <div id="gameOverOverlay" class="hidden absolute inset-0 bg-slate-950/85 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center z-10">
+                    <div class="text-rose-400 font-black uppercase tracking-widest text-xs mb-1">Toqquşma!</div>
+                    <h2 class="text-3xl sm:text-4xl font-black text-white mb-4">Oyun Bitdi</h2>
+                    
+                    <div class="grid grid-cols-2 gap-3 w-full max-w-xs mb-6">
+                        <div class="bg-slate-900 border border-slate-700/80 rounded-xl p-3">
+                            <div class="text-xs text-slate-400 font-semibold">Yekun Xal</div>
+                            <div id="finalScore" class="text-2xl font-black text-cyan-400 mt-0.5">0</div>
+                        </div>
+                        <div class="bg-slate-900 border border-slate-700/80 rounded-xl p-3">
+                            <div class="text-xs text-slate-400 font-semibold">Toplanan Qızıl</div>
+                            <div id="finalCoins" class="text-2xl font-black text-amber-400 mt-0.5">0</div>
+                        </div>
+                    </div>
+
+                    <div id="newRecordBadge" class="hidden mb-4 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-bold">
+                        ★ Yeni Rekord!
+                    </div>
+
+                    <button id="restartBtn" class="game-btn px-8 py-3.5 rounded-xl text-white font-extrabold text-base sm:text-lg tracking-wide cursor-pointer">
+                        Yenidən Oyna
+                    </button>
+                </div>
+            </div>
+
+            <!-- Ekran İdarəetmə Düymələri (Mobil və Klik üçün) -->
+            <div class="max-w-md mx-auto mt-4 grid grid-cols-4 gap-2.5 sm:gap-3">
+                <button id="btnLeft" class="ctrl-btn py-3.5 rounded-xl text-cyan-300 font-bold text-xl flex items-center justify-center" aria-label="Sol zolaq">
+                    ←
+                </button>
+                <button id="btnDown" class="ctrl-btn py-3.5 rounded-xl text-purple-300 font-bold text-xl flex items-center justify-center" aria-label="Əyil">
+                    ↓
+                </button>
+                <button id="btnUp" class="ctrl-btn py-3.5 rounded-xl text-cyan-300 font-bold text-xl flex items-center justify-center" aria-label="Tullan">
+                    ↑
+                </button>
+                <button id="btnRight" class="ctrl-btn py-3.5 rounded-xl text-cyan-300 font-bold text-xl flex items-center justify-center" aria-label="Sağ zolaq">
+                    →
+                </button>
+            </div>
+        </section>
+
+        <!-- Necə Oynanılır? Bölməsi -->
+        <section id="nece-oynanilir" class="max-w-5xl mx-auto px-4 py-12 border-t border-slate-800/70">
+            <div class="text-center mb-8">
+                <h2 class="text-2xl sm:text-3xl font-black text-white">Necə Oynanılır?</h2>
+                <p class="text-slate-400 text-sm sm:text-base mt-1.5">Qaydalar sadədir, sürət isə getdikcə artır!</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-slate-900/75 border border-slate-800 rounded-2xl p-5 hover:border-cyan-500/40 transition">
+                    <div class="w-11 h-11 rounded-xl bg-cyan-500/15 text-cyan-300 flex items-center justify-center font-black text-lg mb-3">
+                        ← →
+                    </div>
+                    <h3 class="font-bold text-white mb-1">Zolağı Dəyiş</h3>
+                    <p class="text-sm text-slate-400">Sol / Sağ oxlar (və ya <span class="text-slate-200 font-semibold">A / D</span>) ilə qatarların olduğu zolaqdan yayın.</p>
+                </div>
+
+                <div class="bg-slate-900/75 border border-slate-800 rounded-2xl p-5 hover:border-purple-500/40 transition">
+                    <div class="w-11 h-11 rounded-xl bg-purple-500/15 text-purple-300 flex items-center justify-center font-black text-lg mb-3">
+                        ↑
+                    </div>
+                    <h3 class="font-bold text-white mb-1">Tullan</h3>
+                    <p class="text-sm text-slate-400">Yuxarı ox (və ya <span class="text-slate-200 font-semibold">W / Boşluq</span>) ilə alçaq maneələrin üstündən tullan.</p>
+                </div>
+
+                <div class="bg-slate-900/75 border border-slate-800 rounded-2xl p-5 hover:border-pink-500/40 transition">
+                    <div class="w-11 h-11 rounded-xl bg-pink-500/15 text-pink-300 flex items-center justify-center font-black text-lg mb-3">
+                        ↓
+                    </div>
+                    <h3 class="font-bold text-white mb-1">Əyil / Sürüş</h3>
+                    <p class="text-sm text-slate-400">Aşağı ox (və ya <span class="text-slate-200 font-semibold">S</span>) ilə hündür maneələrin altından sürüşərək keç.</p>
+                </div>
+
+                <div class="bg-slate-900/75 border border-slate-800 rounded-2xl p-5 hover:border-amber-500/40 transition">
+                    <div class="w-11 h-11 rounded-xl bg-amber-500/15 text-amber-300 flex items-center justify-center font-black text-lg mb-3">
+                        📱
+                    </div>
+                    <h3 class="font-bold text-white mb-1">Mobil İdarəetmə</h3>
+                    <p class="text-sm text-slate-400">Mobil cihazlarda ekranda barmağınla sürüşdürərək və ya altdakı düymələrlə idarə et.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Digər Oyun İdeyaları -->
+        <section class="max-w-5xl mx-auto px-4 pb-16 pt-4">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-xl sm:text-2xl font-black text-white">Digər Oyun İdeyaları</h2>
+                <span class="text-xs font-semibold text-cyan-400 bg-cyan-500/10 px-3 py-1 rounded-full border border-cyan-500/20">Gələcək Yeniliklər</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between relative overflow-hidden">
+                    <div class="absolute top-3 right-3 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/30">Tezliklə...</div>
+                    <div>
+                        <div class="text-3xl mb-3">🚀</div>
+                        <h3 class="font-bold text-white text-lg">Kosmos Müdafiəsi</h3>
+                        <p class="text-sm text-slate-400 mt-1">Asteroidlərdən yayın və neon gəminlə ulduzları topla.</p>
+                    </div>
+                </div>
+
+                <div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between relative overflow-hidden">
+                    <div class="absolute top-3 right-3 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">Tezliklə...</div>
+                    <div>
+                        <div class="text-3xl mb-3">⚡</div>
+                        <h3 class="font-bold text-white text-lg">Reaksiya Testi</h3>
+                        <p class="text-sm text-slate-400 mt-1">Sürətini ölç və dostlarınla ən yaxşı millisaniyəni müqayisə et.</p>
+                    </div>
+                </div>
+
+                <div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between relative overflow-hidden">
+                    <div class="absolute top-3 right-3 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Tezliklə...</div>
+                    <div>
+                        <div class="text-3xl mb-3">🧩</div>
+                        <h3 class="font-bold text-white text-lg">Neon Yılan</h3>
+                        <p class="text-sm text-slate-400 mt-1">Klassik yılan oyununun müasir və sürətli neon versiyası.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Alt Hissə (Footer) -->
+    <footer class="border-t border-slate-800/80 bg-[#060911] py-6 text-center text-xs sm:text-sm text-slate-500">
+        <p>© 2026 <span class="text-slate-300 font-semibold">CLOWZE</span> — Bütün hüquqlar qorunur.</p>
+    </footer>
+
+    <!-- Oyun Mühərriki (JavaScript) -->
+    <script>
+        (function () {
+            const canvas = document.getElementById('gameCanvas');
+            const ctx = canvas.getContext('2d');
+
+            // HUD elementləri
+            const hudScore = document.getElementById('hudScore');
+            const hudCoins = document.getElementById('hudCoins');
+            const hudSpeed = document.getElementById('hudSpeed');
+            const hudHigh = document.getElementById('hudHigh');
+
+            const startOverlay = document.getElementById('startOverlay');
+            const pauseOverlay = document.getElementById('pauseOverlay');
+            const gameOverOverlay = document.getElementById('gameOverOverlay');
+            const finalScoreEl = document.getElementById('finalScore');
+            const finalCoinsEl = document.getElementById('finalCoins');
+            const newRecordBadge = document.getElementById('newRecordBadge');
+
+            const startBtn = document.getElementById('startBtn');
+            const restartBtn = document.getElementById('restartBtn');
+            const pauseBtn = document.getElementById('pauseBtn');
+            const resumeBtn = document.getElementById('resumeBtn');
+            const pauseRestartBtn = document.getElementById('pauseRestartBtn');
+
+            const btnLeft = document.getElementById('btnLeft');
+            const btnRight = document.getElementById('btnRight');
+            const btnUp = document.getElementById('btnUp');
+            const btnDown = document.getElementById('btnDown');
+
+            // Rekordu localStorage-dən oxu
+            const STORAGE_KEY = 'clowze_seher_qacisi_rekord';
+            let highScore = 0;
+            try {
+                highScore = parseInt(localStorage.getItem(STORAGE_KEY) || '0', 10) || 0;
+            } catch (e) {
+                highScore = 0;
+            }
+            hudHigh.textContent = highScore;
+
+            // Canvas ölçülərini konteynerə uyğunlaşdır
+            let W = 640;
+            let H = 480;
+            function resizeCanvas() {
+                const rect = canvas.parentElement.getBoundingClientRect();
+                const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                W = Math.max(300, Math.floor(rect.width));
+                H = Math.max(320, Math.floor(rect.height));
+                canvas.width = Math.floor(W * dpr);
+                canvas.height = Math.floor(H * dpr);
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            }
+            window.addEventListener('resize', () => {
+                resizeCanvas();
+                if (!running) drawScene();
+            });
+            resizeCanvas();
+
+            // Oyun vəziyyəti
+            let running = false;
+            let paused = false;
+            let rafId = null;
+            let lastTime = 0;
+
+            let score = 0;
+            let coins = 0;
+            let baseSpeed = 0.42; // z-vahidi / saniyə (0 = üfüq, 1 = oyunçu)
+            let speed = baseSpeed;
+            let trackOffset = 0;
+            let spawnTimer = 0;
+            let coinTimer = 0;
+
+            // Oyunçu parametrləri
+            const player = {
+                lane: 1,         // 0: sol, 1: orta, 2: sağ
+                visualLane: 1,   // hamar keçid üçün
+                jumpY: 0,        // 0 = yerdə, >0 = havada
+                jumpVel: 0,
+                sliding: false,
+                slideTimer: 0
+            };
+
+            // Obyektlər
+            let obstacles = []; // { lane, z, type: 'train' | 'low' | 'high' }
+            let coinItems = []; // { lane, z, phase }
+            let particles = []; // { x, y, vx, vy, life, color, size }
+
+            // Perspektiv funksiyası: z (0 = üfüq, 1 = oyunçu, 1.15 = ekranın altı)
+            function project(laneFloat, z) {
+                const horizonY = H * 0.24;
+                const playerY = H * 0.87;
+                // Dərinlik əyrisi daha real pseudo-3D görünüş verir
+                const depth = Math.pow(Math.max(0, z), 1.65);
+                const y = horizonY + (playerY - horizonY) * depth;
+
+                const topHalfW = W * 0.085;
+                const bottomHalfW = W * 0.42;
+                const halfW = topHalfW + (bottomHalfW - topHalfW) * depth;
+
+                const centerX = W * 0.5;
+                // laneFloat: 0 -> -1, 1 -> 0, 2 -> +1 (zolaq mərkəzləri)
+                const laneOffset = (laneFloat - 1) * (halfW * 0.66);
+                const x = centerX + laneOffset;
+                const scale = 0.2 + 0.8 * depth;
+
+                return { x, y, halfW, scale, depth };
+            }
+
+            // İdarəetmə funksiyaları
+            function togglePause() {
+                if (!running) return;
+                paused = !paused;
+                if (paused) {
+                    pauseOverlay.classList.remove('hidden');
+                    pauseBtn.textContent = '▶ Davam';
+                } else {
+                    pauseOverlay.classList.add('hidden');
+                    pauseBtn.textContent = '⏸ Fasilə';
+                    lastTime = performance.now();
+                    rafId = requestAnimationFrame(loop);
+                }
+            }
+
+            function moveLeft() {
+                if (!running || paused) return;
+                if (player.lane > 0) player.lane--;
+            }
+
+            function moveRight() {
+                if (!running || paused) return;
+                if (player.lane < 2) player.lane++;
+            }
+
+            function jump() {
+                if (!running || paused) return;
+                if (player.jumpY <= 0.01) {
+                    player.jumpVel = 2.45;
+                    player.sliding = false;
+                    player.slideTimer = 0;
+                }
+            }
+
+            function slide() {
+                if (!running || paused) return;
+                if (player.jumpY > 0.05) {
+                    // Havada olarkən tez yerə en
+                    player.jumpVel = -3.8;
+                }
+                player.sliding = true;
+                player.slideTimer = 0.68;
+            }
+
+            // Klaviatura hadisələri
+            window.addEventListener('keydown', (e) => {
+                const key = e.key.toLowerCase();
+                if (['arrowleft', 'arrowright', 'arrowup', 'arrowdown', ' '].includes(key) && running) {
+                    e.preventDefault();
+                }
+                if (key === 'p' || key === 'escape') {
+                    togglePause();
+                    return;
+                }
+                if (key === 'arrowleft' || key === 'a') moveLeft();
+                else if (key === 'arrowright' || key === 'd') moveRight();
+                else if (key === 'arrowup' || key === 'w' || key === ' ') jump();
+                else if (key === 'arrowdown' || key === 's') slide();
+                else if (key === 'enter' && !running) startGame();
+            });
+
+            // Düymə hadisələri (mobil və siçan)
+            function bindControl(btn, fn) {
+                btn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    fn();
+                });
+            }
+            bindControl(btnLeft, moveLeft);
+            bindControl(btnRight, moveRight);
+            bindControl(btnUp, jump);
+            bindControl(btnDown, slide);
+
+            // Toxunuşla sürüşdürmə (Swipe)
+            let touchStartX = 0;
+            let touchStartY = 0;
+            canvas.addEventListener('touchstart', (e) => {
+                if (e.touches.length === 0) return;
+                touchStartX = e.touches[0].clientX;
+                touchStartY = e.touches[0].clientY;
+            }, { passive: true });
+
+            canvas.addEventListener('touchend', (e) => {
+                if (!running || e.changedTouches.length === 0) return;
+                const dx = e.changedTouches[0].clientX - touchStartX;
+                const dy = e.changedTouches[0].clientY - touchStartY;
+                const minSwipe = 28;
+                if (Math.abs(dx) > Math.abs(dy)) {
+                    if (dx > minSwipe) moveRight();
+                    else if (dx < -minSwipe) moveLeft();
+                } else {
+                    if (dy < -minSwipe) jump();
+                    else if (dy > minSwipe) slide();
+                }
+            }, { passive: true });
+
+            // Hissəcik effekti yarat
+            function spawnBurst(x, y, color, count = 8) {
+                for (let i = 0; i < count; i++) {
+                    const angle = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+                    const spd = 60 + Math.random() * 110;
+                    particles.push({
+                        x, y,
+                        vx: Math.cos(angle) * spd,
+                        vy: Math.sin(angle) * spd - 40,
+                        life: 0.35 + Math.random() * 0.25,
+                        color,
+                        size: 3 + Math.random() * 3
+                    });
+                }
+            }
+
+            // Maneə yarat
+            function spawnObstacle() {
+                const lanes = [0, 1, 2];
+                const chosenLane = lanes[Math.floor(Math.random() * lanes.length)];
+                const r = Math.random();
+                let type = 'low';
+                if (r < 0.42) type = 'train';
+                else if (r < 0.72) type = 'low';
+                else type = 'high';
+
+                obstacles.push({ lane: chosenLane, z: 0, type });
+
+                // Bəzən ikinci zolağa da maneə əlavə et (həmişə ən azı 1 zolaq açıq qalır)
+                if (score > 150 && Math.random() < 0.38) {
+                    const otherLanes = lanes.filter(l => l !== chosenLane);
+                    const secondLane = otherLanes[Math.floor(Math.random() * otherLanes.length)];
+                    const secondType = Math.random() < 0.5 ? 'train' : 'low';
+                    obstacles.push({ lane: secondLane, z: -0.04, type: secondType });
+                }
+            }
+
+            // Qızıl sırası yarat
+            function spawnCoins() {
+                const lane = Math.floor(Math.random() * 3);
+                const count = 3 + Math.floor(Math.random() * 3);
+                for (let i = 0; i < count; i++) {
+                    coinItems.push({
+                        lane,
+                        z: -i * 0.085,
+                        phase: Math.random() * Math.PI * 2
+                    });
+                }
+            }
+
+            // Oyunu başlat / yenidən başlat
+            function startGame() {
+                score = 0;
+                coins = 0;
+                speed = baseSpeed;
+                trackOffset = 0;
+                spawnTimer = 0.5;
+                coinTimer = 0.9;
+
+                player.lane = 1;
+                player.visualLane = 1;
+                player.jumpY = 0;
+                player.jumpVel = 0;
+                player.sliding = false;
+                player.slideTimer = 0;
+
+                obstacles = [];
+                coinItems = [];
+                particles = [];
+
+                startOverlay.classList.add('hidden');
+                pauseOverlay.classList.add('hidden');
+                gameOverOverlay.classList.add('hidden');
+                newRecordBadge.classList.add('hidden');
+                pauseBtn.classList.remove('hidden');
+                pauseBtn.textContent = '⏸ Fasilə';
+
+                updateHUD();
+                running = true;
+                paused = false;
+                lastTime = performance.now();
+                if (rafId) cancelAnimationFrame(rafId);
+                rafId = requestAnimationFrame(loop);
+            }
+
+            function endGame() {
+                running = false;
+                paused = false;
+                pauseBtn.classList.add('hidden');
+                pauseOverlay.classList.add('hidden');
+                const finalScore = Math.floor(score);
+                finalScoreEl.textContent = finalScore;
+                finalCoinsEl.textContent = coins;
+
+                if (finalScore > highScore) {
+                    highScore = finalScore;
+                    try {
+                        localStorage.setItem(STORAGE_KEY, String(highScore));
+                    } catch (e) {}
+                    hudHigh.textContent = highScore;
+                    newRecordBadge.classList.remove('hidden');
+                }
+
+                gameOverOverlay.classList.remove('hidden');
+            }
+
+            function updateHUD() {
+                hudScore.textContent = Math.floor(score);
+                hudCoins.lastElementChild.textContent = coins;
+                hudSpeed.textContent = (speed / baseSpeed).toFixed(1) + 'x';
+            }
+
+            // Yeniləmə məntiqi
+            function update(dt) {
+                // Sürət zamanla tədricən artır
+                score += dt * (18 + speed * 28);
+                speed = Math.min(1.08, baseSpeed + score * 0.00028);
+                trackOffset = (trackOffset + dt * speed * 3.8) % 1;
+
+                // Hamar zolaq keçidi
+                player.visualLane += (player.lane - player.visualLane) * Math.min(1, dt * 14);
+
+                // Tullanma fizikası
+                if (player.jumpY > 0 || player.jumpVel > 0) {
+                    player.jumpY += player.jumpVel * dt;
+                    player.jumpVel -= 7.2 * dt; // cazibə qüvvəsi
+                    if (player.jumpY <= 0) {
+                        player.jumpY = 0;
+                        player.jumpVel = 0;
+                    }
+                }
+
+                // Əyilmə taymeri
+                if (player.sliding) {
+                    player.slideTimer -= dt;
+                    if (player.slideTimer <= 0) {
+                        player.sliding = false;
+                    }
+                }
+
+                // Yeni maneə və qızıllar
+                spawnTimer -= dt;
+                if (spawnTimer <= 0) {
+                    spawnObstacle();
+                    spawnTimer = Math.max(0.68, 1.45 - (speed - baseSpeed) * 0.95);
+                }
+
+                coinTimer -= dt;
+                if (coinTimer <= 0) {
+                    spawnCoins();
+                    coinTimer = 1.9 + Math.random() * 1.1;
+                }
+
+                // Maneələri hərəkət etdir və toqquşmanı yoxla
+                for (let i = obstacles.length - 1; i >= 0; i--) {
+                    const obs = obstacles[i];
+                    obs.z += dt * speed;
+
+                    // Toqquşma zonası (oyunçu z = 0.96 - 1.03 aralığında)
+                    if (obs.z > 0.91 && obs.z < 1.04) {
+                        const laneDist = Math.abs(player.visualLane - obs.lane);
+                        if (laneDist < 0.48) {
+                            let hit = false;
+                            if (obs.type === 'train') {
+                                hit = true;
+                            } else if (obs.type === 'low') {
+                                if (player.jumpY < 0.24) hit = true;
+                            } else if (obs.type === 'high') {
+                                if (!player.sliding) hit = true;
+                            }
+
+                            if (hit) {
+                                const pPos = project(player.visualLane, 1);
+                                spawnBurst(pPos.x, pPos.y - 25, '#f43f5e', 16);
+                                drawScene();
+                                endGame();
+                                return;
+                            }
+                        }
+                    }
+
+                    if (obs.z > 1.25) obstacles.splice(i, 1);
+                }
+
+                // Qızılları hərəkət etdir və toplamağı yoxla
+                for (let i = coinItems.length - 1; i >= 0; i--) {
+                    const c = coinItems[i];
+                    c.z += dt * speed;
+                    c.phase += dt * 6;
+
+                    if (c.z > 0.88 && c.z < 1.06) {
+                        if (Math.abs(player.visualLane - c.lane) < 0.55) {
+                            coins++;
+                            score += 15;
+                            const cPos = project(c.lane, c.z);
+                            spawnBurst(cPos.x, cPos.y - 18 * cPos.scale, '#fbbf24', 7);
+                            coinItems.splice(i, 1);
+                            continue;
+                        }
+                    }
+                    if (c.z > 1.22) coinItems.splice(i, 1);
+                }
+
+                // Hissəcikləri yenilə
+                for (let i = particles.length - 1; i >= 0; i--) {
+                    const p = particles[i];
+                    p.x += p.vx * dt;
+                    p.y += p.vy * dt;
+                    p.life -= dt;
+                    if (p.life <= 0) particles.splice(i, 1);
+                }
+
+                updateHUD();
+            }
+
+            // Şəkil çəkmə funksiyaları
+            function drawBackground() {
+                const horizonY = H * 0.24;
+
+                // Səma qradiyenti
+                const skyGrad = ctx.createLinearGradient(0, 0, 0, horizonY);
+                skyGrad.addColorStop(0, '#070b18');
+                skyGrad.addColorStop(1, '#1e1b4b');
+                ctx.fillStyle = skyGrad;
+                ctx.fillRect(0, 0, W, horizonY + 2);
+
+                // Üfüq neon parıltısı
+                const glow = ctx.createRadialGradient(W / 2, horizonY, 10, W / 2, horizonY, W * 0.55);
+                glow.addColorStop(0, 'rgba(34, 211, 238, 0.35)');
+                glow.addColorStop(0.5, 'rgba(139, 92, 246, 0.16)');
+                glow.addColorStop(1, 'rgba(9, 13, 22, 0)');
+                ctx.fillStyle = glow;
+                ctx.fillRect(0, 0, W, horizonY + 40);
+
+                // Sadə şəhər silueti
+                ctx.fillStyle = '#0f172a';
+                const buildings = [
+                    { x: 0.04, w: 0.08, h: 0.45 },
+                    { x: 0.13, w: 0.06, h: 0.65 },
+                    { x: 0.20, w: 0.09, h: 0.38 },
+                    { x: 0.31, w: 0.07, h: 0.58 },
+                    { x: 0.62, w: 0.07, h: 0.52 },
+                    { x: 0.70, w: 0.10, h: 0.72 },
+                    { x: 0.81, w: 0.06, h: 0.44 },
+                    { x: 0.88, w: 0.09, h: 0.62 }
+                ];
+                buildings.forEach(b => {
+                    const bx = b.x * W;
+                    const bw = b.w * W;
+                    const bh = b.h * horizonY;
+                    ctx.fillRect(bx, horizonY - bh, bw, bh);
+                });
+
+                // Yer fonu
+                const groundGrad = ctx.createLinearGradient(0, horizonY, 0, H);
+                groundGrad.addColorStop(0, '#0f172a');
+                groundGrad.addColorStop(1, '#060913');
+                ctx.fillStyle = groundGrad;
+                ctx.fillRect(0, horizonY, W, H - horizonY);
+            }
+
+            function drawTrack() {
+                const topLeft = project(-0.5, 0);
+                const topRight = project(2.5, 0);
+                const botLeft = project(-0.5, 1.15);
+                const botRight = project(2.5, 1.15);
+
+                // Əsas yol səthi
+                ctx.beginPath();
+                ctx.moveTo(topLeft.x, topLeft.y);
+                ctx.lineTo(topRight.x, topRight.y);
+                ctx.lineTo(botRight.x, botRight.y);
+                ctx.lineTo(botLeft.x, botLeft.y);
+                ctx.closePath();
+                const roadGrad = ctx.createLinearGradient(0, topLeft.y, 0, H);
+                roadGrad.addColorStop(0, '#111827');
+                roadGrad.addColorStop(1, '#1e293b');
+                ctx.fillStyle = roadGrad;
+                ctx.fill();
+
+                // Hərəkət edən şpal/işıq xətləri
+                ctx.strokeStyle = 'rgba(56, 189, 248, 0.16)';
+                ctx.lineWidth = 2;
+                for (let i = 0; i < 10; i++) {
+                    const z = ((i / 10) + trackOffset * 0.12) % 1;
+                    const l = project(-0.5, z);
+                    const r = project(2.5, z);
+                    ctx.beginPath();
+                    ctx.moveTo(l.x, l.y);
+                    ctx.lineTo(r.x, r.y);
+                    ctx.stroke();
+                }
+
+                // Zolaq ayırıcı kəsik xətlər
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+                ctx.lineWidth = 2.5;
+                [0.5, 1.5].forEach(div => {
+                    const t = project(div, 0);
+                    const b = project(div, 1.15);
+                    ctx.setLineDash([18, 16]);
+                    ctx.lineDashOffset = -trackOffset * 34;
+                    ctx.beginPath();
+                    ctx.moveTo(t.x, t.y);
+                    ctx.lineTo(b.x, b.y);
+                    ctx.stroke();
+                });
+                ctx.setLineDash([]);
+
+                // Kənar neon relslər
+                ctx.lineWidth = 4;
+                ctx.strokeStyle = '#22d3ee';
+                ctx.beginPath();
+                ctx.moveTo(topLeft.x, topLeft.y);
+                ctx.lineTo(botLeft.x, botLeft.y);
+                ctx.stroke();
+
+                ctx.strokeStyle = '#a855f7';
+                ctx.beginPath();
+                ctx.moveTo(topRight.x, topRight.y);
+                ctx.lineTo(botRight.x, botRight.y);
+                ctx.stroke();
+            }
+
+            function drawCoin(c) {
+                if (c.z < 0) return;
+                const p = project(c.lane, c.z);
+                const r = 13 * p.scale;
+                const bob = Math.sin(c.phase) * 5 * p.scale;
+                const y = p.y - 22 * p.scale + bob;
+
+                ctx.save();
+                ctx.fillStyle = '#fbbf24';
+                ctx.shadowColor = '#f59e0b';
+                ctx.shadowBlur = 10 * p.scale;
+                ctx.beginPath();
+                ctx.arc(p.x, y, r, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.shadowBlur = 0;
+                ctx.fillStyle = '#fef3c7';
+                ctx.beginPath();
+                ctx.arc(p.x - r * 0.25, y - r * 0.25, r * 0.35, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+
+            function drawObstacle(obs) {
+                if (obs.z < 0) return;
+                const p = project(obs.lane, obs.z);
+                const w = p.halfW * 0.56;
+
+                ctx.save();
+                if (obs.type === 'train') {
+                    const h = 88 * p.scale;
+                    // Qatar gövdəsi
+                    ctx.fillStyle = '#1e293b';
+                    ctx.strokeStyle = '#f43f5e';
+                    ctx.lineWidth = Math.max(1.5, 3 * p.scale);
+                    ctx.beginPath();
+                    ctx.roundRect(p.x - w / 2, p.y - h, w, h, 8 * p.scale);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    // Ön pəncərə
+                    ctx.fillStyle = '#0ea5e9';
+                    ctx.fillRect(p.x - w * 0.38, p.y - h * 0.82, w * 0.76, h * 0.28);
+
+                    // Faralar
+                    ctx.fillStyle = '#fef08a';
+                    ctx.beginPath();
+                    ctx.arc(p.x - w * 0.28, p.y - h * 0.2, 5 * p.scale, 0, Math.PI * 2);
+                    ctx.arc(p.x + w * 0.28, p.y - h * 0.2, 5 * p.scale, 0, Math.PI * 2);
+                    ctx.fill();
+                } else if (obs.type === 'low') {
+                    // Alçaq maneə (üstündən tullanmaq lazımdır)
+                    const h = 28 * p.scale;
+                    ctx.fillStyle = '#f97316';
+                    ctx.strokeStyle = '#fed7aa';
+                    ctx.lineWidth = Math.max(1, 2 * p.scale);
+                    ctx.beginPath();
+                    ctx.roundRect(p.x - w / 2, p.y - h, w, h, 5 * p.scale);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    // Zolaqlı xəbərdarlıq xətti
+                    ctx.fillStyle = '#0f172a';
+                    ctx.fillRect(p.x - w * 0.35, p.y - h * 0.65, w * 0.7, h * 0.3);
+                } else {
+                    // Hündür maneə (altından sürüşmək lazımdır)
+                    const barH = 26 * p.scale;
+                    const barY = p.y - 68 * p.scale;
+                    // Dayaqlar
+                    ctx.fillStyle = '#64748b';
+                    ctx.fillRect(p.x - w / 2, barY, 6 * p.scale, 68 * p.scale);
+                    ctx.fillRect(p.x + w / 2 - 6 * p.scale, barY, 6 * p.scale, 68 * p.scale);
+
+                    // Üst lövhə
+                    ctx.fillStyle = '#a855f7';
+                    ctx.strokeStyle = '#e9d5ff';
+                    ctx.lineWidth = Math.max(1, 2 * p.scale);
+                    ctx.beginPath();
+                    ctx.roundRect(p.x - w / 2, barY, w, barH, 5 * p.scale);
+                    ctx.fill();
+                    ctx.stroke();
+                }
+                ctx.restore();
+            }
+
+            function drawPlayer() {
+                const p = project(player.visualLane, 1);
+                const jumpPx = player.jumpY * (H * 0.24);
+                const baseY = p.y - jumpPx;
+
+                // Kölgə
+                ctx.save();
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+                const shadowScale = Math.max(0.45, 1 - player.jumpY * 0.7);
+                ctx.beginPath();
+                ctx.ellipse(p.x, p.y + 4, 22 * shadowScale, 8 * shadowScale, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Oyunçu fiquru
+                const bodyH = player.sliding ? 26 : 48;
+                const bodyW = player.sliding ? 40 : 30;
+                const bodyY = baseY - bodyH;
+
+                ctx.fillStyle = '#06b6d4';
+                ctx.shadowColor = '#22d3ee';
+                ctx.shadowBlur = 14;
+                ctx.beginPath();
+                ctx.roundRect(p.x - bodyW / 2, bodyY, bodyW, bodyH, 9);
+                ctx.fill();
+
+                // Baş / Şlem
+                ctx.shadowBlur = 0;
+                const headY = bodyY - (player.sliding ? 6 : 12);
+                ctx.fillStyle = '#e2e8f0';
+                ctx.beginPath();
+                ctx.arc(p.x, headY, player.sliding ? 10 : 12, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Neon göz eynəyi
+                ctx.fillStyle = '#8b5cf6';
+                ctx.fillRect(p.x - 8, headY - 3, 16, 5);
+                ctx.restore();
+            }
+
+            function drawParticles() {
+                particles.forEach(p => {
+                    ctx.save();
+                    ctx.globalAlpha = Math.max(0, p.life * 2);
+                    ctx.fillStyle = p.color;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                });
+            }
+
+            function drawScene() {
+                drawBackground();
+                drawTrack();
+
+                // Dərinliyə görə çeşidlə ki, yaxındakı obyektlər öndə görünsün
+                const renderList = [
+                    ...coinItems.map(c => ({ kind: 'coin', z: c.z, item: c })),
+                    ...obstacles.map(o => ({ kind: 'obs', z: o.z, item: o }))
+                ].sort((a, b) => a.z - b.z);
+
+                renderList.forEach(entry => {
+                    if (entry.kind === 'coin') drawCoin(entry.item);
+                    else drawObstacle(entry.item);
+                });
+
+                drawPlayer();
+                drawParticles();
+            }
+
+            function loop(now) {
+                if (!running || paused) return;
+                const dt = Math.min(0.05, (now - lastTime) / 1000);
+                lastTime = now;
+
+                update(dt);
+                if (running && !paused) {
+                    drawScene();
+                    rafId = requestAnimationFrame(loop);
+                }
+            }
+
+            // Düymə klikləri
+            startBtn.addEventListener('click', startGame);
+            restartBtn.addEventListener('click', startGame);
+            pauseBtn.addEventListener('click', togglePause);
+            resumeBtn.addEventListener('click', togglePause);
+            pauseRestartBtn.addEventListener('click', startGame);
+
+            // İlk səhnəni çək
+            drawScene();
+        })();
+    </script>
+</body>
+</html>
